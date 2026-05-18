@@ -181,5 +181,8 @@ memory.db-shm
 memory.db-wal
 memory.db
 
-# Ignore GPA demo database
-gpa_demo.sqlite
+# Ignore GPA demo databases
+*_demo.sqlite
+
+# Ignore Claude
+.claude/
