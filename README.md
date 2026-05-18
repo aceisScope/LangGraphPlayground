@@ -7,6 +7,7 @@ A collection of Jupyter notebooks exploring LangGraph agents and evaluation fram
 | Notebook | Description |
 |----------|-------------|
 | [simple_gpa_evaluation.ipynb](./simple_gpa_evaluation.ipynb) | A comprehensive demo of evaluating LangGraph agents using **TruLens GPA (Goal-Plan-Act)** framework |
+| [bedtime_story_agent.ipynb](./bedtime_story_agent.ipynb) | A **Bedtime Story Generator** for parents — showcases conditional branching (by child age), a safety-review cycle, and a deterministic safe fallback, all evaluated with TruLens GPA |
 
 ---
 
@@ -45,6 +46,44 @@ This notebook demonstrates how to build a simple LangGraph agent and evaluate it
 5. **Direct GPA Testing**
    - Examples of testing GPA metrics directly on sample traces
    - Comparison between good and bad plans/executions
+
+---
+
+### bedtime_story_agent.ipynb
+
+**Bedtime Story Generator for Parents (LangGraph + TruLens GPA)**
+
+A LangGraph agent that helps parents generate calming, age-appropriate bedtime stories. Pass a child's name, age, theme, and a gentle lesson — get back a polished, bedtime-ready story. Goes beyond a linear pipeline to demonstrate LangGraph's **conditional edges** and **cycles**.
+
+**What's Covered:**
+
+1. **A Multi-Node LangGraph Agent** with seven nodes:
+   - `setup` — validates the request and initializes all working state
+   - `planner` — drafts a 4-part calming arc (cozy setup → small wonder → soft challenge → soothing ending); on replans, incorporates safety feedback
+   - `gentle_scene_writer` — for ages ≤ 3 (sensory, repetitive, short sentences)
+   - `playful_scene_writer` — for ages 4+ (richer vocabulary, a tiny suspense beat, gentle moral)
+   - `safety_check` — deterministic paragraph-count check, then a `temperature=0` LLM safety review
+   - `bedtime_polish` — smooths transitions and adds a "Goodnight, ..." closing
+   - `safe_fallback` — deterministic safe template used when the safety cycle exhausts retries
+
+2. **LangGraph Features Beyond a Linear Pipeline**
+   - **Conditional edge** — `planner` routes to `gentle_*` or `playful_*` writer based on child age
+   - **Cycle** — unsafe drafts loop back to `planner` with reviewer notes (capped at `MAX_PLANS = 3`)
+   - **Deterministic safety net** — `safe_fallback` guarantees we never serve unsafe content
+
+3. **TruLens GPA Evaluation** — the same 4 metrics applied to bedtime stories:
+   - **Plan Quality** — Is the arc cozy, specific, age-appropriate?
+   - **Plan Adherence** — Do the scenes follow the planned arc step by step?
+   - **Execution Efficiency** — Any redundant scenes or off-topic detours?
+   - **Logical Consistency** — Do characters and the world stay consistent?
+
+4. **Direct GPA Sanity Checks** on hand-crafted good vs. bad bedtime traces (e.g., a teddy bear that vanishes and reappears).
+
+**Dashboard:** runs on port `8506` so it can coexist with `simple_gpa_evaluation.ipynb` on `8505`. Results are stored in `bedtime_story_demo.sqlite`.
+
+**Sample requests included:**
+- *Mia, age 2* — "a sleepy moon and friendly clouds", lesson: "it is okay to rest when you are tired" (gentle path)
+- *Leo, age 5* — "a little fox who plants a wishing seed", lesson: "patience grows beautiful things" (playful path)
 
 ---
 
